@@ -1,0 +1,164 @@
+{% extends "base.html" %}
+{% block content %}
+<style>
+    .employee-circle-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+        gap: 12px;
+    }
+
+    .employee-circle-card {
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        padding: 14px;
+        background: #fbfdfb;
+    }
+
+    .employee-circle-name {
+        font-size: 16px;
+        font-weight: 800;
+        margin-bottom: 10px;
+    }
+
+    .employee-circles {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+
+    .metric-circle {
+        width: 86px;
+        height: 86px;
+        border-radius: 50%;
+        border: 2px solid #cfe0d9;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        background: #ffffff;
+    }
+
+    .metric-circle.attended {
+        border-color: #9ad3bc;
+        background: #eef9f4;
+    }
+
+    .metric-circle.pending {
+        border-color: #e5b9b3;
+        background: #fff2f0;
+    }
+
+    .metric-value {
+        font-size: 20px;
+        line-height: 1;
+        font-weight: 800;
+    }
+
+    .metric-label {
+        margin-top: 5px;
+        font-size: 11px;
+        font-weight: 700;
+        color: var(--muted);
+        text-align: center;
+    }
+</style>
+<div class="page-head">
+    <h1 class="page-title">Manager Insights</h1>
+    <p class="page-subtitle">Track real-time lead outcomes and monitor team performance from latest employee updates.</p>
+</div>
+
+<div class="card">
+    <div class="card-title-row">
+        <h2>Status Summary</h2>
+    </div>
+    <div class="grid kpi-grid">
+        <div class="kpi">
+            <div class="kpi-label">Total Employees</div>
+            <div class="kpi-value">{{ summary.total_employees }}</div>
+        </div>
+        <div class="kpi">
+            <div class="kpi-label">Total Work</div>
+            <div class="kpi-value">{{ summary.total_work }}</div>
+        </div>
+        <div class="kpi">
+            <div class="kpi-label">Finished Work</div>
+            <div class="kpi-value" style="color: #0f7e55;">{{ summary.finished_work }}</div>
+        </div>
+        <div class="kpi">
+            <div class="kpi-label">Pending Work</div>
+            <div class="kpi-value" style="color: #bb3f30;">{{ summary.pending_work }}</div>
+        </div>
+        <div class="kpi">
+            <div class="kpi-label">Interested</div>
+            <div class="kpi-value" style="color: #0f7e55;">{{ summary.interested }}</div>
+        </div>
+        <div class="kpi">
+            <div class="kpi-label">Not Interested</div>
+            <div class="kpi-value" style="color: #bb3f30;">{{ summary.not_interested }}</div>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-title-row">
+        <h3>Updated Task List</h3>
+    </div>
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Mobile</th>
+                    <th>Employee</th>
+                    <th>Status</th>
+                    <th>Notes</th>
+                    <th>Updated</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for t in tasks %}
+                <tr>
+                    <td>{{ t.name }}</td>
+                    <td>{{ t.mobile_no }}</td>
+                    <td>{{ t.assigned_to.username }}</td>
+                    <td><span class="badge {{ t.status }}">{{ t.get_status_display }}</span></td>
+                    <td>{{ t.notes|default:"-" }}</td>
+                    <td>{{ t.updated_at }}</td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="6">No records available.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-title-row">
+        <h3>Employee Call Attendance</h3>
+    </div>
+    <div class="employee-circle-grid">
+        {% for emp in employee_call_summary %}
+        <div class="employee-circle-card">
+            <div class="employee-circle-name">{{ emp.username }}</div>
+            <div class="employee-circles">
+                <div class="metric-circle">
+                    <div class="metric-value">{{ emp.total_calls }}</div>
+                    <div class="metric-label">Calls</div>
+                </div>
+                <div class="metric-circle attended">
+                    <div class="metric-value">{{ emp.attended_calls }}</div>
+                    <div class="metric-label">Attended</div>
+                </div>
+                <div class="metric-circle pending">
+                    <div class="metric-value">{{ emp.pending_work }}</div>
+                    <div class="metric-label">Pending</div>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="muted">No employees found.</div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

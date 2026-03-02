@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-head">
+    <h1 class="page-title">Employee Call Board</h1>
+    <p class="page-subtitle">Call each customer and update task status with remarks after every interaction.</p>
+</div>
+
+<div class="card">
+    <div class="card-title-row">
+        <h2>Your Assigned Leads</h2>
+    </div>
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Mobile</th>
+                    <th>Status Update</th>
+                    <th>Current Status</th>
+                    <th>Last Call</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for t in tasks %}
+                <tr>
+                    <td>{{ t.name }}</td>
+                    <td>{{ t.mobile_no }}</td>
+                    <td>
+                        <form method="post" action="{% url 'update_task_status' t.id %}">
+                            {% csrf_token %}
+                            <div class="grid">
+                                <select name="status" class="input">
+                                    {% for value,label in status_choices %}
+                                    <option value="{{ value }}" {% if t.status == value %}selected{% endif %}>{{ label }}</option>
+                                    {% endfor %}
+                                </select>
+                                <textarea name="notes" rows="2" class="input" placeholder="Remarks">{{ t.notes }}</textarea>
+                                <button class="btn" type="submit">Save</button>
+                            </div>
+                        </form>
+                    </td>
+                    <td><span class="badge {{ t.status }}">{{ t.get_status_display }}</span></td>
+                    <td>{{ t.called_at|default:"-" }}</td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="5">No tasks assigned to you.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

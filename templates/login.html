@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login | Call Handler</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg: #f4f6f1;
+            --paper: #ffffff;
+            --ink: #0f231d;
+            --muted: #536761;
+            --line: #d2ddd7;
+            --brand: #136d52;
+            --brand-dark: #0f4f3c;
+            --brand-soft: #e2f0ea;
+            --ring: rgba(19, 109, 82, 0.18);
+            --shadow: 0 10px 30px rgba(17, 43, 35, 0.08);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            color: var(--ink);
+            font-family: "Manrope", "Segoe UI", sans-serif;
+            background: var(--bg);
+            position: relative;
+            overflow-y:auto ;
+            scroll-behavior: smooth;
+        }
+
+        
+        .gate-wrapper {
+            position: fixed;
+            inset: 0;
+            display: flex;
+            z-index: 999;
+            pointer-events: none;
+        }
+
+        .gate {
+            flex: 1;
+            background: linear-gradient(160deg, var(--brand), var(--brand-dark));
+            animation-duration: 1.2s;
+            animation-fill-mode: forwards;
+        }
+
+        .gate.left {
+            animation-name: openLeft;
+        }
+
+        .gate.right {
+            animation-name: openRight;
+        }
+
+        @keyframes openLeft {
+            from { transform: translateX(0); }
+            to { transform: translateX(-100%); }
+        }
+
+        @keyframes openRight {
+            from { transform: translateX(0); }
+            to { transform: translateX(100%); }
+        }
+
+        
+        .split-container {
+            display: flex;
+            width: 100%;
+            min-height: 100vh;
+            opacity: 0;
+            animation: fadeIn 1s ease 1.1s forwards;
+        }
+
+        @keyframes fadeIn {
+            to { opacity: 1; }
+        }
+
+        
+        .content-panel {
+            flex: 1;
+            background: linear-gradient(135deg, #f4faf7 0%, #deece5 100%);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: flex-start;
+            padding: 4rem 5rem 4rem 6rem;
+            position: relative;
+            border-right: 1px solid var(--line);
+            box-shadow: inset -2px 0 8px rgba(0,0,0,0.02);
+        }
+
+        .content-panel::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: radial-gradient(circle at 30% 50%, rgba(19,109,82,0.04) 0%, transparent 60%);
+            pointer-events: none;
+        }
+
+        .brand-block {
+            max-width: 500px;
+            position: relative;
+            z-index: 2;
+        }
+
+        .brand-icon {
+            font-size: 3.5rem;
+            font-weight: 800;
+            color: var(--brand-dark);
+            margin-bottom: 1.5rem;
+            letter-spacing: -0.02em;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .brand-icon span {
+            background: var(--brand);
+            color: white;
+            font-size: 1rem;
+            font-weight: 600;
+            padding: 4px 14px;
+            border-radius: 30px;
+        }
+
+        .content-panel h1 {
+            font-size: 3.2rem;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            line-height: 1.2;
+            color: var(--ink);
+            margin-bottom: 1.8rem;
+        }
+
+        .content-panel h1 span {
+            color: var(--brand);
+            border-bottom: 4px solid var(--brand);
+            display: inline-block;
+            padding-bottom: 2px;
+        }
+
+        .feature-list {
+            list-style: none;
+            margin-top: 2rem;
+        }
+
+        .feature-list li {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            font-size: 1.1rem;
+            font-weight: 500;
+            color: var(--muted);
+            margin-bottom: 1.2rem;
+        }
+
+        .feature-list li::before {
+            content: "✓";
+            background: var(--brand);
+            color: white;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 14px;
+        }
+
+        .role-badges {
+            display: flex;
+            gap: 15px;
+            margin-top: 3rem;
+            flex-wrap: wrap;
+        }
+
+        .badge {
+            background: white;
+            border: 1px solid var(--line);
+            border-radius: 40px;
+            padding: 0.5rem 1.5rem;
+            font-weight: 600;
+            color: var(--brand-dark);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.02);
+        }
+
+        .testimonial {
+            margin-top: 3rem;
+            font-style: italic;
+            color: var(--ink);
+            background: rgba(255,255,255,0.5);
+            padding: 1.5rem 2rem;
+            border-radius: 24px;
+            border: 1px solid rgba(19,109,82,0.15);
+            width: 100%;
+        }
+
+        .testimonial p {
+            font-size: 1rem;
+            line-height: 1.5;
+            color: var(--muted);
+        }
+
+        .testimonial strong {
+            color: var(--brand-dark);
+            font-weight: 700;
+        }
+
+        /* RIGHT PANEL — login form */
+        .login-panel {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center; 
+            padding: 2rem 2rem 2rem 4rem;
+            background: var(--paper);
+        }
+
+        .card {
+            width: 100%;
+            max-width: 430px;
+            padding: 2.5rem 2.2rem;
+            border-radius: 28px;
+            border: 1px solid var(--line);
+            background: var(--paper);
+            box-shadow: var(--shadow);
+            transition: transform 0.2s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-3px);
+        }
+
+        h2 {
+            margin: 0 0 0.3rem;
+            font-size: 2.1rem;
+            font-weight: 700;
+            letter-spacing: -0.3px;
+        }
+
+        .muted {
+            margin: 0 0 1.5rem;
+            color: var(--muted);
+            font-size: 0.9rem;
+            line-height: 1.4;
+        }
+
+        .msg {
+            margin: 0 0 1.2rem;
+            padding: 0.9rem 1rem;
+            border-radius: 12px;
+            background: #e7f6ef;
+            border: 1px solid #bbe4d2;
+            color: #0d5f43;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        .grid { 
+            display: flex; 
+            flex-direction: column;
+            gap: 1.2rem; 
+        }
+
+        .grid label {
+            font-weight: 600;
+            font-size: 0.9rem;
+            color: var(--ink);
+            margin-bottom: -0.5rem;
+        }
+
+        .input {
+            width: 100%;
+            border: 1px solid var(--line);
+            border-radius: 14px;
+            padding: 0.9rem 1rem;
+            background: #fff;
+            font: inherit;
+            font-size: 0.95rem;
+            transition: all 0.15s;
+        }
+
+        .input:focus {
+            outline: none;
+            border-color: #71b79d;
+            box-shadow: 0 0 0 3px var(--ring);
+        }
+
+        .btn {
+            border: 0;
+            border-radius: 14px;
+            padding: 0.9rem 1.2rem;
+            cursor: pointer;
+            font: inherit;
+            font-weight: 700;
+            font-size: 1rem;
+            color: #fff;
+            background: linear-gradient(160deg, var(--brand), var(--brand-dark));
+            transition: transform 0.15s ease, filter 0.2s ease;
+            margin-top: 0.5rem;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            filter: brightness(1.08);
+        }
+
+        /* responsive */
+        @media (max-width: 900px) {
+            .split-container {
+                flex-direction: column;
+            }
+            .content-panel {
+                padding: 3rem 2rem;
+                border-right: none;
+                border-bottom: 1px solid var(--line);
+            }
+            .login-panel {
+                justify-content: center;
+                padding: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Gate Animation -->
+    <div class="gate-wrapper">
+        <div class="gate left"></div>
+        <div class="gate right"></div>
+    </div>
+
+    <!-- Split layout: LEFT content (from screenshot), RIGHT login form -->
+    <div class="split-container">
+
+        <!-- LEFT PANEL: Brand content exactly as described -->
+        <div class="content-panel">
+            <div class="brand-block">
+                <div class="brand-icon">
+                    CALL HANDLER 
+                    <span>teams</span>
+                </div>
+                <h1>Role‑based<br><span>workspace</span></h1>
+                
+                <ul class="feature-list">
+                    <li>Admin – full control & analytics</li>
+                    <li>Manager – oversee & distribute</li>
+                    <li>Employee – focus on execution</li>
+                </ul>
+
+                <div class="role-badges">
+                    <span class="badge">⚡ admin</span>
+                    <span class="badge">📋 manager</span>
+                    <span class="badge">✅ employee</span>
+                </div>
+
+                <div class="testimonial">
+                    <p>“Seamless login — one account, three perspectives.”</p>
+                    <p style="margin-top: 0.8rem;"><strong></strong></p>
+                </div>
+            </div>
+        </div>
+
+        
+        <div class="login-panel">
+            <div class="card">
+                
+                {% for message in messages %}
+                    <div class="msg">{{ message }}</div>
+                {% endfor %}
+
+                <h2 align="center">Login</h2>
+                <p class="muted">Use your account based on role: admin, employee, or manager.</p>
+
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="grid">
+                        {{ form.username.label_tag }}
+                        {{ form.username }}
+                        {{ form.password.label_tag }}
+                        {{ form.password }}
+                        <button class="btn" type="submit">Sign In</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- all original Django template tags remain exactly as they were -->
+</body>
+</html>

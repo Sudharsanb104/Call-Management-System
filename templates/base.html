@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Task Handler</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #f4f6f1;
+            --paper: #ffffff;
+            --ink: #0f231d;
+            --muted: #536761;
+            --line: #d2ddd7;
+            --brand: #136d52;
+            --brand-dark: #0f4f3c;
+            --brand-soft: #dff2ea;
+            --danger: #bb3f30;
+            --warn: #ad6a06;
+            --ok: #0f7e55;
+            --ring: rgba(19, 109, 82, 0.18);
+            --shadow: 0 10px 30px rgba(17, 43, 35, 0.08);
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            color: var(--ink);
+            font-family: "Manrope", "Segoe UI", sans-serif;
+            background:
+                radial-gradient(900px 420px at -10% -20%, #d8efe5 0%, transparent 58%),
+                radial-gradient(650px 260px at 110% -10%, #f2e7d3 0%, transparent 48%),
+                var(--bg);
+        }
+
+        .topbar {
+            position: sticky;
+            top: 0;
+            z-index: 20;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+            padding: 14px 20px 12px;
+            border-bottom: 1px solid #d1dbd6;
+            background: rgba(250, 252, 250, 0.84);
+            backdrop-filter: blur(12px);
+        }
+
+        .brand {
+            font-size: 17px;
+            font-weight: 800;
+            letter-spacing: 0.3px;
+            color: #0e3f30;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .brand-chip {
+            display: inline-grid;
+            place-items: center;
+            width: 28px;
+            height: 28px;
+            border-radius: 9px;
+            background: linear-gradient(140deg, #0f7a58, #0b533d);
+            color: #fff;
+            font-size: 14px;
+        }
+
+        .nav {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .nav-link {
+            text-decoration: none;
+            color: var(--ink);
+            font-weight: 700;
+            font-size: 13px;
+            padding: 8px 11px;
+            border-radius: 999px;
+            border: 1px solid transparent;
+            transition: 0.16s ease;
+        }
+
+        .nav-link:hover {
+            background: #ebf6f1;
+            border-color: #d1e9df;
+            color: #0f4f3c;
+        }
+
+        .nav-link.active {
+            background: var(--brand-soft);
+            color: var(--brand-dark);
+            border-color: #bfe2d4;
+        }
+
+        .wrap {
+            max-width: 1220px;
+            margin: 0 auto;
+            padding: 22px 20px 36px;
+        }
+
+        .page-head {
+            margin-bottom: 16px;
+            animation: rise 0.35s ease both;
+        }
+
+        .page-title {
+            margin: 0;
+            font-size: 29px;
+            font-weight: 800;
+            letter-spacing: -0.3px;
+        }
+
+        .page-subtitle {
+            margin: 8px 0 0;
+            color: var(--muted);
+            font-size: 14px;
+            max-width: 780px;
+        }
+
+        .card {
+            margin-top: 16px;
+            padding: 18px 18px 16px;
+            border-radius: 16px;
+            border: 1px solid var(--line);
+            background: var(--paper);
+            box-shadow: var(--shadow);
+            animation: rise 0.35s ease both;
+        }
+
+        .card h2, .card h3 {
+            margin: 0;
+            font-size: 20px;
+            letter-spacing: -0.2px;
+        }
+
+        .card-title-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        .card-intro {
+            margin: 8px 0 0;
+        }
+
+        .grid { display: grid; gap: 12px; }
+        .grid-3 { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+        .kpi-grid { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+
+        .kpi {
+            border: 1px solid var(--line);
+            border-radius: 14px;
+            padding: 14px;
+            background: #fbfdfb;
+        }
+
+        .kpi-label {
+            color: var(--muted);
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .kpi-value {
+            margin-top: 7px;
+            font-size: 30px;
+            line-height: 1;
+            font-weight: 800;
+            letter-spacing: -0.6px;
+        }
+
+        .input {
+            width: 100%;
+            border: 1px solid var(--line);
+            border-radius: 10px;
+            padding: 10px 11px;
+            background: #fff;
+            font: inherit;
+        }
+
+        .input:focus {
+            outline: none;
+            border-color: #71b79d;
+            box-shadow: 0 0 0 3px var(--ring);
+        }
+
+        .btn {
+            border: 0;
+            border-radius: 10px;
+            padding: 10px 15px;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+            font: inherit;
+            font-weight: 700;
+            color: #fff;
+            background: linear-gradient(160deg, var(--brand), var(--brand-dark));
+            transition: transform 0.15s ease, filter 0.2s ease;
+        }
+
+        .btn:hover {
+            transform: translateY(-1px);
+            filter: brightness(1.05);
+        }
+
+        .btn-danger {
+            background: linear-gradient(160deg, #cb4d3f, #982c23);
+        }
+
+        .msg {
+            margin: 10px 0;
+            padding: 11px 12px;
+            border-radius: 10px;
+            background: #e7f6ef;
+            border: 1px solid #bbe4d2;
+            color: #0d5f43;
+            font-weight: 600;
+        }
+
+        .table-wrap {
+            width: 100%;
+            overflow: auto;
+            border-radius: 12px;
+            border: 1px solid var(--line);
+            background: #fff;
+        }
+
+        table {
+            width: 100%;
+            min-width: 760px;
+            border-collapse: collapse;
+            font-size: 14px;
+        }
+
+        th, td {
+            text-align: left;
+            padding: 10px;
+            border-bottom: 1px solid #e4ece8;
+            vertical-align: top;
+        }
+
+        th {
+            background: #f2f7f4;
+            font-weight: 800;
+        }
+
+        tr:last-child td { border-bottom: 0; }
+        tbody tr:nth-child(even) td { background: #fcfdfc; }
+        tbody tr:hover td { background: #f4faf7; }
+
+        .badge {
+            display: inline-block;
+            padding: 5px 11px;
+            border-radius: 999px;
+            color: #fff;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .pending { background: var(--warn); }
+        .interested { background: var(--ok); }
+        .not_interested { background: #f7e5e3; color: var(--danger); }
+
+        .muted { color: var(--muted); font-size: 13px; }
+
+        .user-chip {
+            background: #eff6f2;
+            border: 1px solid #d5e5de;
+            color: #21473a;
+            border-radius: 999px;
+            padding: 8px 11px;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        @keyframes rise {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @media (max-width: 760px) {
+            .topbar { flex-direction: column; align-items: flex-start; }
+            .page-title { font-size: 24px; }
+            .wrap { padding: 16px 14px 28px; }
+            .card { padding: 14px; }
+            table { min-width: 620px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="topbar">
+        <div class="brand">
+            <span class="brand-chip">CT</span>
+            Call Task Handler
+        </div>
+        <div>
+            <div class="nav">
+                <a class="nav-link {% if request.resolver_match.url_name == 'login' %}active{% endif %}" href="{% url 'login' %}">Login</a>
+                {% if request.user.is_authenticated %}
+                    {% if request.user.profile.role == 'admin' %}
+                        <a class="nav-link {% if request.resolver_match.url_name == 'admin_dashboard' %}active{% endif %}" href="{% url 'admin_dashboard' %}">Admin</a>
+                    {% elif request.user.profile.role == 'employee' %}
+                        <a class="nav-link {% if request.resolver_match.url_name == 'employee_dashboard' %}active{% endif %}" href="{% url 'employee_dashboard' %}">Employee</a>
+                    {% elif request.user.profile.role == 'manager' %}
+                        <a class="nav-link {% if request.resolver_match.url_name == 'manager_dashboard' %}active{% endif %}" href="{% url 'manager_dashboard' %}">Manager</a>
+                    {% endif %}
+                {% else %}
+                    <a class="nav-link {% if request.resolver_match.url_name == 'admin_dashboard' %}active{% endif %}" href="{% url 'admin_dashboard' %}">Admin</a>
+                    <a class="nav-link {% if request.resolver_match.url_name == 'employee_dashboard' %}active{% endif %}" href="{% url 'employee_dashboard' %}">Employee</a>
+                    <a class="nav-link {% if request.resolver_match.url_name == 'manager_dashboard' %}active{% endif %}" href="{% url 'manager_dashboard' %}">Manager</a>
+                {% endif %}
+            {% if request.user.is_authenticated %}
+                <span class="user-chip">{{ request.user.username }} ({{ request.user.profile.role }})</span>
+                <a class="btn btn-danger" href="{% url 'logout' %}">Logout</a>
+            {% endif %}
+            </div>
+        </div>
+    </div>
+    <div class="wrap">
+        {% for message in messages %}
+            <div class="msg">{{ message }}</div>
+        {% endfor %}
+        {% block content %}{% endblock %}
+    </div>
+</body>
+</html>

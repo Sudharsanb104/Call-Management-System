@@ -1,0 +1,145 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-head">
+    <h1 class="page-title">Admin Workspace</h1>
+    <p class="page-subtitle">Create employee accounts, group them into teams, and upload lead files for auto-assignment.</p>
+</div>
+
+<div class="card">
+    <div class="card-title-row">
+        <h2>Create Employee</h2>
+    </div>
+    <p class="muted card-intro">Create employee login credentials and optionally assign a team.</p>
+    <form method="post">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="create_employee">
+        <div class="grid grid-3">
+            <div>
+                <label>Username</label>
+                {{ employee_form.username }}
+            </div>
+            <div>
+                <label>Password</label>
+                {{ employee_form.password }}
+            </div>
+            <div>
+                <label>Team (optional)</label>
+                {{ employee_form.team }}
+            </div>
+        </div>
+        <div style="margin-top:12px;">
+            <button class="btn" type="submit">Create Employee</button>
+        </div>
+    </form>
+</div>
+
+<div class="card">
+    <div class="card-title-row">
+        <h2>Create Team</h2>
+    </div>
+    <p class="muted card-intro">Create a team first by choosing a team name and employee members.</p>
+    <form method="post">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="create_team">
+        <div class="grid grid-3">
+            <div>
+                <label>Team Name</label>
+                {{ team_form.team_name }}
+            </div>
+            <div>
+                <label>Employees</label>
+                {{ team_form.employees }}
+            </div>
+            <div style="align-self: end;">
+                <button class="btn" type="submit">Create / Update Team</button>
+            </div>
+        </div>
+    </form>
+</div>
+
+<div class="card">
+    <div class="card-title-row">
+        <h2>Upload and Assign Leads</h2>
+    </div>
+    <p class="muted card-intro">Upload Excel/CSV with columns: <b>name</b>, <b>mobile</b>. Leads are split across selected team members.</p>
+    <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="assign_upload">
+        <div class="grid grid-3">
+            <div>
+                <label>Team</label>
+                {{ form.team }}
+            </div>
+            <div>
+                <label>File</label>
+                {{ form.file }}
+            </div>
+            <div style="align-self: end;">
+                <button class="btn" type="submit">Upload and Assign</button>
+            </div>
+        </div>
+    </form>
+</div>
+
+<div class="card">
+    <div class="card-title-row">
+        <h2>Assign Single Lead</h2>
+    </div>
+    <p class="muted card-intro">Assign one lead directly to an employee by name and phone number.</p>
+    <form method="post">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="assign_single">
+        <div class="grid grid-3">
+            <div>
+                <label>Employee</label>
+                {{ single_assign_form.employee }}
+            </div>
+            <div>
+                <label>Lead Name</label>
+                {{ single_assign_form.lead_name }}
+            </div>
+            <div>
+                <label>Mobile No</label>
+                {{ single_assign_form.mobile_no }}
+            </div>
+        </div>
+        <div style="margin-top:12px;">
+            <button class="btn" type="submit">Assign Lead</button>
+        </div>
+    </form>
+</div>
+
+<div class="card">
+    <div class="card-title-row">
+        <h3>Recently Assigned Tasks</h3>
+    </div>
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Mobile</th>
+                    <th>Team</th>
+                    <th>Employee</th>
+                    <th>Status</th>
+                    <th>Updated</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for t in tasks %}
+                <tr>
+                    <td>{{ t.name }}</td>
+                    <td>{{ t.mobile_no }}</td>
+                    <td>{{ t.assigned_to.profile.team|default:"-" }}</td>
+                    <td>{{ t.assigned_to.username }}</td>
+                    <td><span class="badge {{ t.status }}">{{ t.get_status_display }}</span></td>
+                    <td>{{ t.updated_at }}</td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="6">No tasks uploaded yet.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
